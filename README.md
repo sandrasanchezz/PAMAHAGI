@@ -1,18 +1,23 @@
 # PAMAHAGI – Disaster Relief Inventory Management System
 
-PAMAHAGI is a web-based system designed to help relief workers manage donations, relief goods, inventory, and distributions. It provides a centralized database for monitoring available supplies, recording aid distribution, identifying low-stock or expiring items, and preparing reports.
+PAMAHAGI is a web-based system that helps relief workers manage donations, relief goods, inventory, and distributions. It provides a centralized platform for monitoring supplies, tracking aid distribution, identifying low-stock or expiring items, and preparing reports.
+
+## Live Demo
+
+- Website: `https://pamahagi.vercel.app/`
+- API base URL: `https://pamahagi.vercel.app/api`
 
 ## Features
 
 - Dashboard with inventory summaries, stock alerts, and recent activities
-- Donation and distribution records with add, edit, delete, search, and filter functions
+- Donation and distribution management with search and filters
 - Automatic stock calculations and prevention of negative stock
 - Unclaimed relief monitoring and claim status updates
 - Low-stock and expiration alerts
-- Activity logs for inventory operations and stock settings changes
-- CSV exports and Excel-compatible report exports
-- Admin and Staff accounts with session-based authentication
-- Butuan City weather monitoring using the Open-Meteo API, including temperature, humidity, wind speed, and daily rain probability
+- Activity logs
+- CSV and Excel-compatible report exports
+- Admin and Staff accounts
+- Butuan City weather monitoring through the Open-Meteo API
 
 ## Technologies Used
 
@@ -21,6 +26,9 @@ PAMAHAGI is a web-based system designed to help relief workers manage donations,
 | Frontend | HTML, CSS, JavaScript |
 | Backend | Node.js, Express.js |
 | Database | PostgreSQL |
+| Cloud database | Neon PostgreSQL |
+| Web hosting | Vercel |
+| Version control | Git and GitHub |
 | Database connection | node-postgres (`pg`) |
 | Authentication | express-session, bcryptjs |
 | Security middleware | Helmet, express-rate-limit |
@@ -37,125 +45,109 @@ PAMAHAGI/
 │   ├── index.html
 │   ├── styles.css
 │   └── script.js
-├── postman/
-├── PAMAHAGI API.postman_collection.json
+├── server.js
+├── routes.js
+├── db.js
 ├── createAdmin.js
 ├── database.sql
-├── db.js
-├── routes.js
-├── server.js
+├── session-setup.sql
 ├── package.json
 ├── package-lock.json
 ├── .env.example
 ├── .gitignore
-├── README.md
-└── API_DOCUMENTATION.md
+├── PAMAHAGI API.postman_collection.json
+├── API_DOCUMENTATION.md
+└── README.md
 ```
 
-## Prerequisites
+## Installation and Local Setup
 
-- Node.js 22 or newer and npm
-- A Neon PostgreSQL database or PostgreSQL running locally
-- pgAdmin or another PostgreSQL client
-- A web browser
-- Postman (optional, for API testing)
-- Internet connection for weather monitoring (the inventory system can operate locally without live weather data)
+### 1. Prepare the project
 
-## Installation and Setup
-
-### 1. Open the project
-
-Extract the PAMAHAGI project and open its main folder in Visual Studio Code. Open the terminal and make sure you are in the folder containing `package.json`.
-
-### 2. Install dependencies
+Install Node.js 22 or newer and npm. Open the project folder in Visual Studio Code and run:
 
 ```bash
 npm ci
 ```
 
-### 3. Set up the database
+### 2. Set up the database
 
-1. Open pgAdmin and connect to your PostgreSQL server.
-2. Create a new database named `pamahagi`.
-3. Right-click the new database and select **Query Tool**.
-4. Open `database.sql`, copy its contents into the Query Tool, and execute the script once on the new database.
+Use PostgreSQL locally through pgAdmin or use Neon PostgreSQL through its SQL Editor. Run `database.sql` once on a new, empty database. For an existing PAMAHAGI database, run `session-setup.sql` to create the login session table without deleting existing records. Do not rerun the initial schema on a database that already contains the application tables.
 
-For Neon, open the SQL Editor for the intended project, branch, and database instead of pgAdmin, then run the same script once if the database is empty.
+### 3. Configure environment variables
 
-The script creates the six tables, three views, and default low-stock setting. It is intended for a fresh database, not one where these objects already exist. Do not drop existing tables or rerun the initial schema over an existing database.
+Copy `.env.example` to `.env` in the main project folder and fill in the required values.
 
-### 4. Configure environment variables
-
-Create a file named `.env` in the main project folder by copying `.env.example`. Use the following configuration and replace the placeholders with your own values:
+For Neon:
 
 ```dotenv
-DB_HOST=localhost
-DB_PORT=5432
-DB_USER=postgres
-DB_PASSWORD=YOUR_POSTGRESQL_PASSWORD
-DB_NAME=pamahagi
-DATABASE_URL=
-PORT=3000
+DATABASE_URL=YOUR_NEON_CONNECTION_STRING
 SESSION_SECRET=YOUR_RANDOM_SESSION_SECRET
-
 ADMIN_PASSWORD=YOUR_STRONG_ADMIN_PASSWORD
+PORT=3000
 NODE_ENV=development
 ```
 
-When using Neon, paste the full Neon connection string into `DATABASE_URL` (retain its SSL options). This takes priority over the local database settings. Keep `NODE_ENV=development` when running on HTTP localhost.
+For local PostgreSQL, leave `DATABASE_URL` empty and configure `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, and `DB_NAME` instead.
 
-Choose a strong admin password of at least 12 characters and at most 72 bytes. Never commit or share your actual `.env` file. Keep `.env.example` as a template without real secrets.
-
-Generate a random session secret using the following command and paste its output into your local `.env` file:
+Keep the SSL options in the Neon connection string. Generate a random session secret using:
 
 ```bash
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
-### 5. Create the administrator account
+### 4. Create an administrator account
+
+Choose a strong admin password of at least 12 characters and at most 72 bytes. If an administrator account does not already exist in the intended database, run:
 
 ```bash
 node createAdmin.js
 ```
 
-The script initializes the `admin` account using the password in `ADMIN_PASSWORD`. Running it again updates the existing admin password.
+The username is `admin`. Running this script again updates the existing admin password.
 
-### 6. Start the server
+### 5. Start the server
 
 ```bash
 npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser. Keep the terminal running while using the system.
+Open [http://localhost:3000](http://localhost:3000) and test the database connection at [http://localhost:3000/api/test](http://localhost:3000/api/test).
 
-To verify the database connection, open [http://localhost:3000/api/test](http://localhost:3000/api/test).
+Place the original `logo.png` and `background.png` in `public/images/` if they are missing.
 
-The original logo and background images were not included in the supplied project files. Copy your existing `logo.png` and `background.png` into `public/images/` to restore the original design.
+## Vercel Deployment
 
-## Deploy on Vercel
+PAMAHAGI uses Vercel for web hosting and Neon PostgreSQL for cloud database storage.
 
-1. Push the corrected project to GitHub without your `.env` file.
-2. Import the repository into Vercel as an Express project, with the folder containing `server.js` as its root.
-3. In Vercel Project Settings → Environment Variables, set `DATABASE_URL` to the Neon connection string and `SESSION_SECRET` to a strong random value. Set `NODE_ENV=production` for the production deployment.
-4. With the same Neon database configured in your local `.env`, run `node createAdmin.js` once to create or update the admin account.
-5. Redeploy and open the HTTPS website. Sign in using username `admin` and the password you chose locally.
-6. If login fails, open `/api/test` on the deployed domain and check the Vercel runtime logs.
+1. Push the project to GitHub without the `.env` file.
+2. Import the GitHub repository into Vercel as an Express project.
+3. Set the root directory to the folder containing `package.json` and `server.js`. Keep the default build and output settings.
+4. Add the following environment variables in Vercel:
 
-Use the same Neon database and branch for local setup and deployment. The server exports its Express app for Vercel, while `npm start` works for local development. User sessions remain in PostgreSQL.
+   | Variable | Value |
+   | --- | --- |
+   | `DATABASE_URL` | Neon PostgreSQL connection string |
+   | `SESSION_SECRET` | Strong random secret |
+   | `NODE_ENV` | `production` |
+
+5. Ensure the Neon database schema and session table are ready, and an authorized user account exists.
+6. Click Deploy and open the assigned HTTPS domain.
+
+Use the intended Neon database and branch when setting up accounts. Redeploy after changing environment variables. Verify the database connection using `/api/test` on the deployed domain.
 
 ## User Roles
 
 | Feature | Admin | Staff |
 | --- | --- | --- |
-| View dashboard, inventory, reports and logs | Yes | Yes |
-| View and refresh weather information | Yes | Yes |
+| View dashboard, inventory, reports, logs, and weather | Yes | Yes |
 | Manage donations and distributions | Yes | Yes |
 | Mark pending relief as claimed | Yes | Yes |
-| Change the low-stock threshold | Yes | No |
+| Change low-stock threshold | Yes | No |
 | View and create user accounts | Yes | No |
 | Remove Staff accounts | Yes | No |
 
-Sign in using the administrator account created during setup. Admin users can create Staff accounts from the **Users** tab.
+Admin users can create Staff accounts through the Users tab.
 
 ## Database Design
 
@@ -167,61 +159,70 @@ Sign in using the administrator account created during setup. Admin users can cr
 | `distributions` | Records distributed or reserved relief goods |
 | `activity_logs` | Records inventory-related actions |
 | `settings` | Stores the low-stock threshold |
+| `session` | Stores login sessions |
 
 The `inventory`, `unclaimed_relief`, and `stock_alerts` views provide calculated stock levels, pending relief records, and stock statuses.
 
-## API Documentation
+## API Documentation and Testing
 
-See [API_DOCUMENTATION.md](API_DOCUMENTATION.md) for endpoint descriptions, request bodies, response examples, and status codes.
+See [API_DOCUMENTATION.md](API_DOCUMENTATION.md) for detailed endpoints, request bodies, and response examples.
+
+To test the API using Postman:
+
+1. Import `PAMAHAGI API.postman_collection.json` into Postman.
+2. Use `http://localhost:3000/api` for local development or the deployed Vercel domain followed by `/api` for production.
+3. Send `GET /api/test` to verify the database connection.
+4. Send `POST /api/login` with valid test account credentials before accessing protected endpoints.
+5. Keep Postman's session cookie enabled and use fictional test records when testing changes.
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| GET | `/api/test` | Check database connection |
+| POST | `/api/login` | Sign in |
+| GET | `/api/me` | Check current user |
+| GET | `/api/donations` | View donations |
+| GET | `/api/distributions` | View distributions |
+| GET | `/api/inventory` | View inventory |
+| GET | `/api/unclaimed` | View unclaimed relief |
+| GET | `/api/alerts` | View stock alerts |
+| GET | `/api/logs` | View activity logs |
+| GET | `/api/weather` | View weather information |
+| POST | `/api/logout` | Sign out |
 
 ## External API Integration
 
-PAMAHAGI uses the Open-Meteo Weather API to display weather information for Butuan City. This helps relief workers consider weather conditions when planning distributions.
-
-- The dashboard requests weather data through `GET /api/weather` after login.
-- Users can refresh weather information using the dashboard's weather button.
-- The server limits weather requests to 30 per minute and sets an eight-second timeout for the external request.
-- If the weather service is unavailable, the system displays an error message and keeps the main inventory functions available.
+PAMAHAGI uses the Open-Meteo Weather API to display temperature, humidity, wind speed, and rain probability for Butuan City. Weather information supports relief distribution planning. The main inventory features remain available if the weather service is unavailable.
 
 ## Security and Data Reliability
 
 - Passwords are hashed using bcryptjs.
 - Session-based authentication and role checks protect restricted operations.
+- Login sessions are stored in PostgreSQL.
 - Helmet and request rate limits provide additional protection.
-- Parameterized database queries and input validation are used in database operations.
+- Parameterized queries and input validation are used in database operations.
 - Inventory changes use database transactions to prevent negative stock and roll back failed operations.
-- The current session storage is intended for local development; production hosting requires additional configuration.
-
-## API Testing
-
-1. Open Postman and import `PAMAHAGI API.postman_collection.json`.
-2. Start PostgreSQL and the PAMAHAGI server.
-3. Use `http://localhost:3000/api` as the API base URL.
-4. Update the login request with your own test account credentials and send it first.
-5. Keep the session cookie for authenticated requests.
-6. Add any endpoints missing from the imported collection, including `GET /api/weather`.
-7. Compare responses with the API documentation and record actual results using fictional test data.
+- Vercel environment variables keep deployment credentials outside the source code, and the hosted website uses HTTPS.
 
 ## Basic Workflow
 
 1. Sign in to the system.
-2. Record received items in **Donations**.
-3. Record relief allocations in **Distributions**.
-4. Monitor remaining stock and alerts in **Inventory** and **Dashboard**.
-5. Mark pending distributions as claimed in **Unclaimed Relief**.
-6. Review and export reports from **Reports**.
-7. Check the weather panel on the dashboard when planning relief distributions.
+2. Record received items in Donations.
+3. Record relief allocations in Distributions.
+4. Monitor remaining stock and alerts in Inventory and Dashboard.
+5. Mark pending distributions as claimed in Unclaimed Relief.
+6. Review and export reports from Reports.
+7. Check weather conditions when planning relief distribution.
 
 ## Troubleshooting
 
 | Problem | Solution |
 | --- | --- |
-| Database connection failed | Check that PostgreSQL is running and the `.env` database settings are correct. |
-| Port already in use | Stop the other local server or update `PORT` in `.env` and use the matching browser URL. |
-| Cannot log in | Confirm that `createAdmin.js` was run successfully and use the configured password. |
+| Database connection failed | Check the Neon connection string or local PostgreSQL settings. |
+| Cannot log in | Confirm that the account and session table exist in the intended database. |
+| Internal server error on Vercel | Check environment variables and runtime logs, then redeploy if configuration changed. |
 | Cannot find a module | Run `npm ci` inside the main project folder. |
-| Weather information unavailable | Check the internet connection and try refreshing the weather panel later. |
+| Weather information unavailable | Try refreshing the weather panel later. |
 
 ## Current Scope
 
-The current version is configured for local use and includes live weather integration. Production deployment and formal testing results are not included in this submission. The application is intended for authorized relief management personnel. Weather information supports planning and should not replace official emergency advisories.
+PAMAHAGI supports local development and cloud deployment through Vercel and Neon. Deployment and API behavior should be verified before use with real relief records. The system is intended for authorized relief management personnel. Weather information should not replace official emergency advisories.
