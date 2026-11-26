@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PAMAHAGI | Disaster Relief Inventory</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen" class="login-screen">
+
+  <div class="login-layout">
+
+    <!-- LEFT SIDE -->
+    <div class="login-info">
+      <h1>PAMAHAGI</h1>
+      <h2>Disaster Relief Inventory System</h2>
+
+      <div class="about-section">
+        <h3>About Us</h3>
+        <p>
+          PAMAHAGI is a disaster relief inventory system
+          designed to manage and monitor donations,
+          distributions, and available relief supplies.
+
+          It helps organize relief operations and
+          ensures that donated goods are properly
+          recorded and distributed to those in need.
+        </p>
+      </div>
+    </div>
+
+    <!-- RIGHT SIDE -->
+    <form id="loginForm" class="login-card">
+
+      <img src="images/logo.png" alt="PAMAHAGI Logo" class="login-logo">
+
+      <h2>Welcome Back!</h2>
+      <p>Sign in to your account</p>
+      <label>
+        Username
+        <input type="text" id="loginUsername" autocomplete="username" placeholder="Enter username" required>
+      </label>
+      <label>
+        Password
+        <input type="password" id="loginPassword" autocomplete="current-password" placeholder="Enter password" required>
+      </label>
+
+      <p class="form-error" id="loginError"></p>
+      <button class="btn primary" type="submit">Log in</button>
+    </form>
+  </div>
+</div>
+
+<!-- MAIN APPLICATION -->
+<div id="appShell" hidden>
+
+  <!-- HEADER -->
+  <header class="topbar">
+    <div class="brand">
+      <img src="images/logo.png" alt="PAMAHAGI Logo" class="logo">
+      <div>
+        <h1>PAMAHAGI: Disaster Relief Inventory System</h1>
+        <p>TRACKING DONATED AND DISTRIBUTED FOOD AND GOODS</p>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <span id="signedInUser"></span>
+      <button class="btn ghost" id="btnLogout">Log out</button>
+    </div>
+  </header>
+
+  <!-- NAVIGATION -->
+  <nav class="tabs" id="tabs">
+    <button class="tab active" data-view="dashboard">Dashboard</button>
+    <button class="tab" data-view="donations">Donations</button>
+    <button class="tab" data-view="distributions">Distributions</button>
+    <button class="tab" data-view="inventory">Inventory</button>
+    <button class="tab" data-view="reports">Reports</button>
+    <button class="tab" data-view="unclaimed">Unclaimed Relief</button>
+    <button class="tab" data-view="logs">Activity Logs</button>
+    <button class="tab" data-view="users" id="usersTab">Users</button>
+  </nav>
+
+  <main>
+
+    <!-- DASHBOARD -->
+    <section id="view-dashboard" class="view active">
+
+      <div class="cards">
+        <div class="card stat">
+          <span class="label">Donation records</span>
+          <span class="value" id="stDonations">0</span>
+        </div>
+
+        <div class="card stat">
+          <span class="label">Distribution records</span>
+          <span class="value" id="stDistributions">0</span>
+        </div>
+
+        <div class="card stat">
+          <span class="label">Item types in stock</span>
+          <span class="value" id="stItems">0</span>
+        </div>
+
+        <div class="card stat">
+          <span class="label">Households served</span>
+          <span class="value" id="stHouseholds">0</span>
+        </div>
+
+        <div class="card stat warn">
+          <span class="label">Low stock items</span>
+          <span class="value" id="stLow">0</span>
+        </div>
+
+        <div class="card stat danger">
+          <span class="label">Expiring / expired</span>
+          <span class="value" id="stExpiring">0</span>
+        </div>
+
+        <div class="card stat warn">
+          <span class="label">Unclaimed relief</span>
+          <span class="value" id="stUnclaimed">0</span>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>Stock by category</h2>
+          <div id="catChart" class="bars"></div>
+        </div>
+
+        <div class="card">
+          <h2>Alerts</h2>
+          <ul id="alertList" class="alert-list"></ul>
+        </div>
+      </div>
+
+<!-- WEATHER MONITORING -->
+<div class="card">
+    <div class="weather-header">
+        <div>
+            <h2>Weather Monitoring</h2>
+            <p>Butuan City, Philippines</p>
+        </div>
+
+        <button class="btn primary" id="btnWeather">
+            Refresh Weather
+        </button>
+    </div>
+
+    <div class="weather-grid">
+
+        <div class="weather-item">
+            <span>Temperature</span>
+            <strong id="weatherTemp">—</strong>
+        </div>
+
+        <div class="weather-item">
+            <span>Humidity</span>
+            <strong id="weatherHumidity">—</strong>
+        </div>
+
+        <div class="weather-item">
+            <span>Wind Speed</span>
+            <strong id="weatherWind">—</strong>
+        </div>
+
+        <div class="weather-item">
+            <span>Today's Max Rain Chance</span>
+            <strong id="weatherRain">—</strong>
+        </div>
+
+    </div>
+
+    <p id="weatherMessage" role="status"></p>
+
+    <small>
+        Weather data provided by
+        <a href="https://open-meteo.com/">Open-Meteo</a>.
+    </small>
+</div>
+
+      <div class="card">
+        <h2>Recent activity</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Type</th>
+                <th>Item</th>
+                <th>Quantity</th>
+                <th>Details</th>
+              </tr>
+            </thead>
+            <tbody id="activityBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- DONATIONS -->
+    <section id="view-donations" class="view">
+      <div class="toolbar">
+        <input type="search" id="donSearch" placeholder="Search donor, item, notes…">
+        <select id="donCategory"></select>
+        <button class="btn primary" id="btnAddDonation">+ Record donation</button>
+      </div>
+
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Donor</th>
+                <th>Item</th>
+                <th>Category</th>
+                <th>Qty</th>
+                <th>Expiry</th>
+                <th>Notes</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="donBody"></tbody>
+          </table>
+        </div>
+        <p class="empty" id="donEmpty">No donations recorded yet.</p>
+      </div>
+    </section>
+
+    <!-- DISTRIBUTIONS -->
+    <section id="view-distributions" class="view">
+      <div class="toolbar">
+        <input type="search" id="disSearch" placeholder="Search recipient, location, item…">
+        <button class="btn primary" id="btnAddDistribution">+ Record distribution</button>
+      </div>
+
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Location / Center</th>
+                <th>Recipient</th>
+                <th>Item</th>
+                <th>Qty</th>
+                <th>Households</th>
+                <th>Status</th>
+                <th>Notes</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="disBody"></tbody>
+          </table>
+        </div>
+        <p class="empty" id="disEmpty">No distributions recorded yet.</p>
+      </div>
+    </section>
+
+    <!-- INVENTORY -->
+    <section id="view-inventory" class="view">
+      <div class="toolbar">
+        <input type="search" id="invSearch" placeholder="Search item…">
+        <select id="invCategory"></select>
+        <select id="invStatus">
+          <option value="">All status</option>
+          <option value="ok">In stock</option>
+          <option value="low">Low stock</option>
+          <option value="out">Out of stock</option>
+          <option value="exp">Expiring / expired</option>
+        </select>
+        <label class="inline">
+          Low-stock level
+          <input type="number" id="lowLevel" min="0" value="20">
+        </label>
+      </div>
+
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Category</th>
+                <th>Total received</th>
+                <th>Total distributed</th>
+                <th>Current stock</th>
+                <th>Earliest expiry</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="invBody"></tbody>
+          </table>
+        </div>
+        <p class="empty" id="invEmpty">No inventory yet. Record a donation to begin.</p>
+      </div>
+    </section>
+
+    <!-- REPORTS -->
+    <section id="view-reports" class="view">
+      <div class="toolbar">
+        <label class="inline">
+          From <input type="date" id="repFrom">
+        </label>
+        <label class="inline">
+          To <input type="date" id="repTo">
+        </label>
+        <button class="btn" id="btnExportReport">Export report</button>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>Received by category</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Category</th>
+                  <th>Records</th>
+                  <th>Total qty</th>
+                </tr>
+              </thead>
+              <tbody id="repDonCat"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Distributed by location</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Location</th>
+                  <th>Records</th>
+                  <th>Households</th>
+                </tr>
+              </thead>
+              <tbody id="repDisLoc"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Top donors</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Donor</th>
+                <th>Donations</th>
+              </tr>
+            </thead>
+            <tbody id="repDonors"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Export data (CSV)</h2>
+        <div class="btn-row">
+          <button class="btn" data-export="donations">Donations</button>
+          <button class="btn" data-export="distributions">Distributions</button>
+          <button class="btn" data-export="inventory">Inventory</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- UNCLAIMED RELIEF -->
+    <section id="view-unclaimed" class="view">
+      <div class="card">
+        <h2>Unclaimed Relief Tracker</h2>
+        <p class="hint">
+          Pending items are reserved and deducted from available stock.
+          Mark them claimed when received.
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Recipient</th>
+                <th>Location</th>
+                <th>Item</th>
+                <th>Quantity</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="unclaimedBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACTIVITY LOGS -->
+    <section id="view-logs" class="view">
+      <div class="card">
+
+        <div class="toolbar">
+          <h2>Activity Logs</h2>
+          <!-- NEW CLEAR BUTTON -->
+          <button class="btn" id="btnRefreshLogs" type="button">
+    Refresh Logs
+</button>
+
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>When</th>
+                <th>User</th>
+                <th>Action</th>
+                <th>Details</th>
+              </tr>
+            </thead>
+            <tbody id="logsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- USER MANAGEMENT -->
+    <section id="view-users" class="view">
+      <div class="card">
+        <h2>User Management (Admin)</h2>
+
+        <form id="formUser" class="toolbar">
+          <input id="newUsername" placeholder="Username" required minlength="3" maxlength="50">
+          <input id="newPassword" type="password" placeholder="Password (min 12 characters)" required minlength="12">
+          <select id="newRole">
+            <option>Staff</option>
+            <option>Admin</option>
+          </select>
+          <button class="btn primary">Add user</button>
+        </form>
+
+        <p id="userError" class="form-error"></p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Username</th>
+                <th>Role</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="usersBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- DONATION DIALOG -->
+  <dialog id="dlgDonation">
+    <form method="dialog" id="formDonation" class="form" novalidate>
+      <h2 id="donTitle">Record donation</h2>
+      <input type="hidden" id="donId">
+
+      <div class="row">
+        <label>
+          Date received
+          <input type="date" id="donDate" required>
+        </label>
+        <label>
+          Donor
+          <input type="text" id="donDonor" placeholder="Name or organization" required>
+        </label>
+      </div>
+
+      <div class="row">
+        <label>
+          Item name
+          <input type="text" id="donItem" list="itemList" placeholder="e.g. Rice" required>
+        </label>
+        <label>
+          Category
+          <select id="donCat" required></select>
+        </label>
+      </div>
+
+      <div class="row">
+        <label>
+          Quantity
+          <input type="number" id="donQty" min="0.01" step="any" required>
+        </label>
+        <label>
+          Unit
+          <input type="text" id="donUnit" list="unitList" placeholder="kg, pcs, packs…" required>
+        </label>
+        <label>
+          Expiry date (optional)
+          <input type="date" id="donExp">
+        </label>
+      </div>
+      <label>
+        Notes
+        <textarea id="donNotes" rows="2"></textarea>
+      </label>
+
+      <p class="form-error" id="donError"></p>
+
+      <div class="form-actions">
+        <button type="button" class="btn ghost" data-close>Cancel</button>
+        <button type="submit" class="btn primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- DISTRIBUTION DIALOG -->
+  <dialog id="dlgDistribution">
+    <form method="dialog" id="formDistribution" class="form" novalidate>
+      <h2 id="disTitle">Record distribution</h2>
+      <input type="hidden" id="disId">
+
+      <div class="row">
+        <label>
+          Date distributed
+          <input type="date" id="disDate" required>
+        </label>
+        <label>
+          Location / evacuation center
+          <input type="text" id="disLoc" list="locList" placeholder="e.g. Brgy. Hall Evac Center" required>
+        </label>
+      </div>
+
+      <div class="row">
+        <label>
+          Recipient / family or group
+          <input type="text" id="disRecipient" placeholder="Name or group" required>
+        </label>
+        <label>
+          Households served
+          <input type="number" id="disHouseholds" min="0" step="1" value="1" required>
+        </label>
+      </div>
+
+      <div class="row">
+        <label>
+          Item
+          <select id="disItem" required></select>
+        </label>
+        <label>
+          Quantity
+          <input type="number" id="disQty" min="0.01" step="any" required>
+        </label>
+      </div>
+
+      <p class="hint" id="disAvail"></p>
+      <label>
+        Claim status
+        <select id="disStatus">
+          <option value="Pending">Pending / unclaimed</option>
+          <option value="Claimed">Claimed</option>
+        </select>
+      </label>
+      <label>
+        Notes
+        <textarea id="disNotes" rows="2"></textarea>
+      </label>
+
+      <p class="form-error" id="disError"></p>
+
+      <div class="form-actions">
+        <button type="button" class="btn ghost" data-close>Cancel</button>
+        <button type="submit" class="btn primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- DATALISTS -->
+  <datalist id="itemList"></datalist>
+
+  <datalist id="unitList">
+    <option>kg</option>
+    <option>pcs</option>
+    <option>packs</option>
+    <option>boxes</option>
+    <option>liters</option>
+    <option>cans</option>
+    <option>sacks</option>
+    <option>bottles</option>
+  </datalist>
+
+  <datalist id="locList"></datalist>
+
+  <!-- NOTIFICATION -->
+  <div id="toast" class="toast" role="status"></div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

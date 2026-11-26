@@ -1,0 +1,252 @@
+{
+  "info": {
+    "_postman_id": "ab418e04-7728-425d-adba-d8abebf2d117",
+    "name": "PAMAHAGI API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "60358137"
+  },
+  "item": [
+    {
+      "name": "test",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/test"
+      },
+      "response": []
+    },
+    {
+      "name": "login",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"{{admin_password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/login"
+      },
+      "response": []
+    },
+    {
+      "name": "me",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/me"
+      },
+      "response": []
+    },
+    {
+      "name": "donations",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"donation_date\": \"2026-11-26\",\n  \"donor\": \"Community Group\",\n  \"item_name\": \"Rice\",\n  \"category\": \"Food\",\n  \"quantity\": 100,\n  \"unit\": \"kg\",\n  \"expiry_date\": \"2027-05-01\",\n  \"notes\": \"Relief goods\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/donations"
+      },
+      "response": []
+    },
+    {
+      "name": "donations",
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"donation_date\": \"2026-11-26\",\n  \"donor\": \"Community Group\",\n  \"item_name\": \"Rice\",\n  \"category\": \"Food\",\n  \"quantity\": 150,\n  \"unit\": \"kg\",\n  \"expiry_date\": \"2027-05-01\",\n  \"notes\": \"Updated donation quantity\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/donations/{{donation_id}}"
+      },
+      "response": []
+    },
+    {
+      "name": "inventory",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/inventory"
+      },
+      "response": []
+    },
+    {
+      "name": "unclaimed",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/unclaimed"
+      },
+      "response": []
+    },
+    {
+      "name": "claim",
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/distributions/{{distribution_id}}/claim"
+      },
+      "response": []
+    },
+    {
+      "name": "logs",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/logs"
+      },
+      "response": []
+    },
+    {
+      "name": "alerts",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/alerts"
+      },
+      "response": []
+    },
+    {
+      "name": "settings",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/settings"
+      },
+      "response": []
+    },
+    {
+      "name": "settings update",
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"low_stock_level\": 30\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/settings"
+      },
+      "response": []
+    },
+    {
+      "name": "add user",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"teststaff\",\n  \"password\": \"{{staff_password}}\",\n  \"role\": \"Staff\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/users"
+      },
+      "response": []
+    },
+    {
+      "name": "get users",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/users"
+      },
+      "response": []
+    },
+    {
+      "name": "delete user",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{base_url}}/users/{{staff_id}}"
+      },
+      "response": []
+    },
+    {
+      "name": "delete donations",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{base_url}}/donations/{{donation_id}}"
+      },
+      "response": []
+    },
+    {
+      "name": "logout",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/logout"
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000/api"
+    },
+    {
+      "key": "admin_password",
+      "value": ""
+    },
+    {
+      "key": "staff_password",
+      "value": ""
+    },
+    {
+      "key": "donation_id",
+      "value": ""
+    },
+    {
+      "key": "distribution_id",
+      "value": ""
+    },
+    {
+      "key": "staff_id",
+      "value": ""
+    }
+  ]
+}
