@@ -45,7 +45,34 @@ async function loginUser(username, password) {
     "Food", "Water", "Clothing", "Hygiene",
     "Medical", "Shelter", "Other"
   ];
-
+  const LEMON_AREAS = [
+    "Purok 1", "Purok 2",
+    "Lemon Proper", "Lemon Brgy. Site Subdivision",
+    "Upper Lemon", "Lower Lemon"
+  ];
+  const LEMON_BOUNDARY = [
+    [125.60548, 8.94465], [125.60561, 8.94406],
+    [125.59937, 8.93433], [125.59332, 8.92431],
+    [125.58635, 8.93202], [125.57728, 8.93818],
+    [125.57885, 8.94215], [125.57953, 8.94295],
+    [125.58121, 8.94431], [125.58290, 8.94506],
+    [125.58999, 8.94625], [125.58909, 8.95077],
+    [125.60383, 8.95347], [125.60548, 8.94465]
+  ];
+  const LEMON_MAP_BOUNDS = {
+    west: 125.57628,
+    south: 8.92331,
+    east: 125.60661,
+    north: 8.95447
+  };
+  const LEMON_AREA_MARKERS = [
+    [125.584, 8.943], [125.594, 8.941],
+    [125.588, 8.941], [125.598, 8.938],
+    [125.594, 8.951], [125.590, 8.930]
+  ];
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  let lemonRoadsLoaded = false;
+  let lemonRoadsLoading = false;
   let state = {
     donations: [],
     distributions: [],
@@ -74,6 +101,26 @@ async function loginUser(username, password) {
 
   const keyOf = (item, unit) =>
     item.trim().toLowerCase() + "|" + unit.trim().toLowerCase();
+
+  function getDistributionArea(location) {
+    const value = String(location || "").trim();
+    const area = LEMON_AREAS.find(area =>
+      value.toLowerCase() === area.toLowerCase() ||
+      value.toLowerCase().startsWith(area.toLowerCase() + " - ")
+    );
+    if (area) return area;
+    return /^Purok [34](?:$| - )/i.test(value) ? "Upper Lemon" : "";
+  }
+
+  function getDistributionLocation(location) {
+    const value = String(location || "").trim();
+    const tag = [...LEMON_AREAS, "Purok 3", "Purok 4"].find(area =>
+      value.toLowerCase() === area.toLowerCase() ||
+      value.toLowerCase().startsWith(area.toLowerCase() + " - ")
+    );
+    if (!tag || value.toLowerCase() === tag.toLowerCase()) return "";
+    return value.slice(tag.length).replace(/^\s*-\s*/, "").trim();
+  }
 
   // Reusable helpers
   function listen(ids, event, handler) {
@@ -392,7 +439,9 @@ async function checkSession() {
     $("itemList").innerHTML = [...new Set(inventory.map(i => i.item))]
       .map(i => `<option value="${esc(i)}">`).join("");
     $("locList").innerHTML = [...new Set(
-      state.distributions.map(d => d.location)
+      state.distributions.map(d =>
+        getDistributionLocation(d.location) || d.location
+      )
     )].map(l => `<option value="${esc(l)}">`).join("");
   }
 
@@ -609,11 +658,13 @@ $("formDonation").addEventListener("submit", async e => {
       ? "Edit distribution" : "Record distribution";
     $("disId").value = d?.id || "";
     $("disDate").value = d?.date || today();
+    $("disArea").value = d ? getDistributionArea(d.location) : "";
     $("disHouseholds").value = d?.households ?? 1;
     $("disStatus").value = d?.status || (d ? "Claimed" : "Pending");
     fillDistributionItems(d?.key || "", d?.id || "");
     if (d) {
-      $("disLoc").value = d.location;
+      $("disLoc").value = getDistributionLocation(d.location) ||
+        (getDistributionArea(d.location) ? "Barangay Lemon" : d.location);
       $("disRecipient").value = d.recipient;
       $("disQty").value = d.qty;
       $("disNotes").value = d.notes || "";
@@ -647,10 +698,21 @@ $("formDonation").addEventListener("submit", async e => {
         return;
     }
 
+    const selectedArea = $("disArea").value;
+    const enteredLocation = $("disLoc").value.trim();
+    const recordedLocation = selectedArea
+      ? `${selectedArea} - ${enteredLocation}`
+      : enteredLocation;
+    if (recordedLocation.length > 150) {
+      $("disError").textContent =
+        "Location and purok / area together must be 150 characters or less.";
+      return;
+    }
+
     const distribution = {
         item_id: item.itemId,
         distribution_date: $("disDate").value,
-        location: $("disLoc").value.trim(),
+        location: recordedLocation,
         recipient: $("disRecipient").value.trim(),
         quantity: Number($("disQty").value),
         households: Number($("disHouseholds").value),
@@ -703,6 +765,206 @@ $("formDonation").addEventListener("submit", async e => {
     `).join("");
     $("disEmpty").style.display = records.length ? "none" : "block";
   }
+
+  function renderLemonMap() {
+    const areaStatuses = LEMON_AREAS.map((area, index) => {
+      const records = state.distributions.filter(d =>
+        getDistributionArea(d.location) === area
+      );
+      const claimed = records.some(d => (d.status || "Claimed") === "Claimed");
+      const status = claimed ? "distributed" : records.length ? "pending" : "none";
+      const label = claimed ? "Distributed" :
+        records.length ? "Pending / unclaimed" : "Not distributed";
+      const households = records.reduce(
+        (total, d) => total + Number(d.households || 0), 0
+      );
+      return { area, index, records, status, label, households };
+    });
+
+    $("purokStatusList").innerHTML = areaStatuses.map(area => `
+      <article class="purok-status-card ${area.status}">
+        <h3><span class="area-number">${area.index + 1}</span> ${esc(area.area)}</h3>
+        <span class="badge ${area.status}">${area.label}</span>
+        <p>${area.records.length} tagged distribution record${area.records.length === 1 ? "" : "s"}</p>
+        <p>${num(area.households)} household${area.households === 1 ? "" : "s"} recorded</p>
+      </article>
+    `).join("");
+
+    const toMapPoint = ([longitude, latitude]) => ({
+      x: (longitude - LEMON_MAP_BOUNDS.west) /
+        (LEMON_MAP_BOUNDS.east - LEMON_MAP_BOUNDS.west) * 640,
+      y: (LEMON_MAP_BOUNDS.north - latitude) /
+        (LEMON_MAP_BOUNDS.north - LEMON_MAP_BOUNDS.south) * 658
+    });
+
+    const boundaryPath = [
+      "M",
+      ...LEMON_BOUNDARY.map(point => {
+        const { x, y } = toMapPoint(point);
+        return `${x.toFixed(2)},${y.toFixed(2)}`;
+      }),
+      "Z"
+    ].join(" ");
+    $("lemonBoundaryClipPath").setAttribute("d", boundaryPath);
+    $("barangayOutline").setAttribute("d", boundaryPath);
+
+    $("lemonMapMarkers").innerHTML = areaStatuses.map(area => {
+      const { x, y } = toMapPoint(LEMON_AREA_MARKERS[area.index]);
+      const labelOnLeft = area.index === 2 || area.index === 3;
+      const labelX = labelOnLeft ? -16 : 16;
+      const labelAnchor = labelOnLeft ? "end" : "start";
+      const areaLabel = area.area === "Lemon Brgy. Site Subdivision"
+        ? `<tspan x="${labelX}">${esc("Lemon Brgy. Site")}</tspan>
+           <tspan x="${labelX}" dy="12">${esc("Subdivision")}</tspan>`
+        : esc(area.area);
+      return `
+        <g class="lemon-map-marker ${area.status}" transform="translate(${x.toFixed(2)} ${y.toFixed(2)})"
+           role="img" aria-label="${esc(`${area.index + 1}. ${area.area}: ${area.label}`)}">
+          <title>${esc(`${area.index + 1}. ${area.area}: ${area.label}`)}</title>
+          <circle r="12"></circle>
+          <text class="marker-number" text-anchor="middle" dominant-baseline="central">${area.index + 1}</text>
+          <text class="marker-name" x="${labelX}" y="4" text-anchor="${labelAnchor}">${areaLabel}</text>
+        </g>
+      `;
+    }).join("");
+
+    loadLemonRoads(toMapPoint);
+
+    const taggedCount = state.distributions.filter(d =>
+      getDistributionArea(d.location)
+    ).length;
+    $("mapMessage").textContent = taggedCount
+      ? `${taggedCount} distribution record${taggedCount === 1 ? "" : "s"} tagged to a Barangay Lemon purok or area.`
+      : "No distributions are tagged to a Barangay Lemon purok or area yet. Use the purok / area field when recording a distribution.";
+  }
+
+  function pointInPolygon(point, polygon) {
+    let inside = false;
+    for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+      const current = polygon[i];
+      const previous = polygon[j];
+      if (
+        (current.y > point.y) !== (previous.y > point.y) &&
+        point.x <
+          (previous.x - current.x) * (point.y - current.y) /
+            (previous.y - current.y) + current.x
+      ) {
+        inside = !inside;
+      }
+    }
+    return inside;
+  }
+
+  function loadLemonRoads(toMapPoint) {
+    if (lemonRoadsLoaded || lemonRoadsLoading) return;
+    lemonRoadsLoading = true;
+
+    fetch("lemon-roads.json", { credentials: "same-origin" })
+      .then(response => {
+        if (!response.ok) {
+          throw new Error(`Road data request failed (${response.status})`);
+        }
+        return response.json();
+      })
+      .then(roads => {
+        if (!Array.isArray(roads)) {
+          throw new Error("Road data must be an array.");
+        }
+
+        const pathElements = [];
+        const roadLabels = new Map();
+        const boundary = LEMON_BOUNDARY.map(toMapPoint);
+        const pathPattern =
+          /^M -?\d+(?:\.\d+)?,-?\d+(?:\.\d+)?(?: L -?\d+(?:\.\d+)?,-?\d+(?:\.\d+)?)+$/;
+
+        roads.forEach(road => {
+          if (
+            !road ||
+            typeof road.highway !== "string" ||
+            typeof road.name !== "string" ||
+            typeof road.d !== "string" ||
+            !pathPattern.test(road.d)
+          ) {
+            throw new Error("Road data contains an invalid path.");
+          }
+
+          const majorTypes = [
+            "motorway", "trunk", "primary", "secondary", "tertiary",
+            "trunk_link", "primary_link", "secondary_link", "tertiary_link"
+          ];
+          const path = document.createElementNS(SVG_NS, "path");
+          path.setAttribute(
+            "class",
+            `osm-road ${majorTypes.includes(road.highway) ? "major" : "local"}`
+          );
+          path.setAttribute("d", road.d);
+
+          if (road.name) {
+            const title = document.createElementNS(SVG_NS, "title");
+            title.textContent = road.name;
+            path.appendChild(title);
+
+            const points = Array.from(
+              road.d.matchAll(/[ML]\s*(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/g),
+              match => ({ x: Number(match[1]), y: Number(match[2]) })
+            );
+            let totalLength = 0;
+            let weightedX = 0;
+            let weightedY = 0;
+
+            for (let i = 1; i < points.length; i++) {
+              const start = points[i - 1];
+              const end = points[i];
+              const middle = {
+                x: (start.x + end.x) / 2,
+                y: (start.y + end.y) / 2
+              };
+              if (!pointInPolygon(middle, boundary)) continue;
+              const length = Math.hypot(end.x - start.x, end.y - start.y);
+              totalLength += length;
+              weightedX += middle.x * length;
+              weightedY += middle.y * length;
+            }
+
+            if (totalLength > (roadLabels.get(road.name)?.length || 0)) {
+              roadLabels.set(road.name, {
+                x: weightedX / totalLength,
+                y: weightedY / totalLength,
+                length: totalLength
+              });
+            }
+          }
+          pathElements.push(path);
+        });
+
+        const roadLayer = $("lemonRoads");
+        const labelLayer = $("lemonRoadLabels");
+        roadLayer.replaceChildren(...pathElements);
+        labelLayer.replaceChildren();
+        roadLabels.forEach((position, name) => {
+          const label = document.createElementNS(SVG_NS, "text");
+          label.setAttribute("class", "map-road-name");
+          label.setAttribute("x", position.x.toFixed(2));
+          label.setAttribute("y", position.y.toFixed(2));
+          label.setAttribute("text-anchor", "middle");
+          label.textContent = name;
+          labelLayer.appendChild(label);
+        });
+        lemonRoadsLoaded = true;
+        $("mapRoadMessage").textContent =
+          `${roads.length} OpenStreetMap road segments loaded.`;
+      })
+      .catch(error => {
+        console.error("Unable to load Barangay Lemon road geometry:", error);
+        $("mapRoadMessage").textContent =
+          "Road geometry could not be loaded. Refresh the map to retry.";
+      })
+      .then(() => {
+        lemonRoadsLoading = false;
+      });
+  }
+
+  $("btnRefreshMap").addEventListener("click", renderLemonMap);
 
   // Inventory table
   function renderInventory() {
@@ -1079,6 +1341,7 @@ document.addEventListener("click", async e => {
     renderDashboard();
     renderDonations();
     renderDistributions();
+    renderLemonMap();
     renderInventory();
     renderUnclaimed();
     renderLogs();

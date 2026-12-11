@@ -414,3 +414,52 @@ dialog::backdrop { background: rgba(16, 24, 40, .5); }
     font-size: 14px;
     color: var(--muted);
 }
+
+/* Barangay Lemon distribution map */
+.map-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.map-header p { color: var(--muted); margin: 4px 0 0; }
+.map-legend { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 14px; font-size: .88rem; }
+.map-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.map-dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; }
+.map-dot.distributed { background: #16803c; }
+.map-dot.pending { background: #d97706; }
+.map-dot.none { background: #dc2626; }
+.map-subheading { margin: 20px 0 4px; font-size: 1rem; }
+.map-note { color: var(--muted); font-size: .85rem; margin: 0 0 10px; }
+.purok-map-scroll { max-width: 680px; margin: 0 auto; border: 1px solid var(--border); border-radius: 8px; background: #f3f5f8; }
+.purok-map-diagram { display: block; width: 100%; height: auto; }
+.barangay-outline { fill: #e8efe9; stroke: var(--primary); stroke-width: 3.5; stroke-linejoin: round; }
+.lemon-sketch-features .osm-road { fill: none; stroke: #b6a58e; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.lemon-sketch-features .osm-road.major { stroke: #9c8565; stroke-width: 3; }
+.lemon-sketch-features .map-road-name { fill: #594d3d; stroke: #f5f8f6; stroke-width: 3px; paint-order: stroke; stroke-linejoin: round; font-size: 9px; font-weight: 600; }
+.lemon-sketch-features .sketch-canal { fill: none; stroke: #68a9c5; stroke-width: 2.5; stroke-linecap: round; }
+.lemon-sketch-features .map-place-name { fill: #26342d; stroke: #f5f8f6; stroke-width: 3px; paint-order: stroke; stroke-linejoin: round; font-size: 11px; font-weight: 650; }
+.lemon-sketch-features .map-place-small { font-size: 10px; }
+.lemon-sketch-features .map-place-center { font-size: 12px; font-weight: 800; }
+.lemon-sketch-features .map-water-name { fill: #286d8b; stroke: #f5f8f6; stroke-width: 3px; paint-order: stroke; font-size: 9px; font-style: italic; }
+.lemon-map-marker circle { fill: #dc2626; stroke: #fff; stroke-width: 3; }
+.lemon-map-marker.distributed circle { fill: #16803c; }
+.lemon-map-marker.pending circle { fill: #d97706; }
+.lemon-map-marker .marker-number { fill: #fff; font-size: 11px; font-weight: 700; pointer-events: none; }
+.lemon-map-marker .marker-name { fill: #26342d; stroke: #f5f8f6; stroke-width: 3px; paint-order: stroke; stroke-linejoin: round; font-size: 10px; font-weight: 700; pointer-events: none; }
+.area-number { display: inline-grid; place-items: center; width: 24px; height: 24px; margin-right: 5px; border-radius: 50%; background: #dc2626; color: #fff; font-size: .82rem; }
+.purok-status-card.distributed .area-number { background: #16803c; }
+.purok-status-card.pending .area-number { background: #d97706; }
+.purok-status-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.purok-status-card { border: 1px solid var(--border); border-left: 4px solid #98a2b3; border-radius: 8px; padding: 14px; }
+.purok-status-card.distributed { border-left-color: #16803c; }
+.purok-status-card.pending { border-left-color: #d97706; }
+.purok-status-card.none { border-left-color: #dc2626; }
+.purok-status-card h3 { margin: 0 0 8px; font-size: 1rem; }
+.purok-status-card p { margin: 4px 0; color: var(--muted); font-size: .88rem; }
+.purok-status-card .badge { margin-bottom: 4px; }
+.badge.distributed { background: #dcfce7; color: #166534; }
+.badge.pending { background: var(--warn-soft); color: var(--warn); }
+.badge.none { background: #fee2e2; color: #b91c1c; }
