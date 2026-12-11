@@ -79,6 +79,7 @@
     <button class="tab active" data-view="dashboard">Dashboard</button>
     <button class="tab" data-view="donations">Donations</button>
     <button class="tab" data-view="distributions">Distributions</button>
+    <button class="tab" data-view="map">Relief Map</button>
     <button class="tab" data-view="inventory">Inventory</button>
     <button class="tab" data-view="reports">Reports</button>
     <button class="tab" data-view="unclaimed">Unclaimed Relief</button>
@@ -263,7 +264,86 @@
         <p class="empty" id="disEmpty">No distributions recorded yet.</p>
       </div>
     </section>
+<!-- RELIEF MAP -->
+<section id="view-map" class="view">
 
+    <div class="card">
+        <div class="map-header">
+            <div>
+                <h2>Barangay Lemon Relief Distribution Map</h2>
+                <p>Monitor relief distribution status by purok.</p>
+            </div>
+
+            <button class="btn primary" id="btnRefreshMap">
+                Refresh Map
+            </button>
+        </div>
+
+        <div class="map-legend">
+            <span><i class="map-dot distributed"></i> Green: received / claimed</span>
+            <span><i class="map-dot pending"></i> Orange: pending / unclaimed</span>
+            <span><i class="map-dot none"></i> Red: not distributed</span>
+        </div>
+
+        <h3 class="map-subheading">Barangay Lemon purok / area map</h3>
+        <p class="map-note">
+            This sharp vector sketch follows the supplied Barangay Lemon boundary. Numbered status markers and landmark placements are approximate because the source does not include internal purok boundaries.
+            Boundary source: <a href="https://services1.arcgis.com/RTK5Unh1Z71JKIiR/ArcGIS/rest/services/Butuan_Boundary/FeatureServer/1" target="_blank" rel="noopener noreferrer">Butuan Barangay Boundary layer</a>.
+            Road data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a> (ODbL).
+            Reference: <a href="https://maps.app.goo.gl/UjLFpM7SsaXucNy78" target="_blank" rel="noopener noreferrer">Google Maps</a>.
+        </p>
+        <div class="purok-map-scroll">
+            <svg id="purokMapDiagram" class="purok-map-diagram"
+                 viewBox="0 0 640 658" role="img"
+                 aria-label="Barangay Lemon boundary map with numbered purok and area distribution markers.">
+                <title>Barangay Lemon distribution map</title>
+                <desc>Vector sketch of Barangay Lemon with local road, canal, school, church, bridge, and landmark labels. Colored numbered markers show distribution status; marker and landmark positions are approximate.</desc>
+                <defs>
+                    <clipPath id="lemonBoundaryClip">
+                        <path id="lemonBoundaryClipPath"></path>
+                    </clipPath>
+                </defs>
+                <path id="barangayOutline" class="barangay-outline"></path>
+                <g class="lemon-sketch-features" clip-path="url(#lemonBoundaryClip)">
+                    <g id="lemonRoads"></g>
+                    <g id="lemonRoadLabels"></g>
+                    <path class="sketch-canal" d="M 14 386 C 82 366, 128 372, 174 407 S 253 463, 312 476"></path>
+                    <path class="sketch-canal" d="M 260 496 C 326 470, 372 470, 417 499 S 488 536, 550 535"></path>
+                    <text class="map-place-name" x="85" y="302">Lemon Bridge II</text>
+                    <text class="map-place-name map-place-small" x="565" y="118" text-anchor="end">
+                        <tspan x="565">Agroforestry Demo</tspan>
+                        <tspan x="565" dy="15">and Lab Area</tspan>
+                    </text>
+                    <text class="map-place-name map-place-small" x="235" y="332" text-anchor="end">
+                        <tspan x="235">Lemon Free Methodist</tspan>
+                        <tspan x="235" dy="15">Church</tspan>
+                    </text>
+                    <text class="map-place-name map-place-small" x="333" y="390">
+                        <tspan x="333">Lemon Elementary</tspan>
+                        <tspan x="333" dy="15">School</tspan>
+                    </text>
+                    <text class="map-place-name map-place-center" x="316" y="306" text-anchor="middle">LEMON</text>
+                    <text class="map-water-name" x="92" y="386">Canal</text>
+                    <text class="map-water-name" x="397" y="495">Canal</text>
+                </g>
+                <g id="lemonMapMarkers" clip-path="url(#lemonBoundaryClip)"></g>
+            </svg>
+        </div>
+        <p id="mapMessage" class="hint" role="status" aria-live="polite">
+            Showing distribution status for Barangay Lemon.
+        </p>
+        <p id="mapRoadMessage" class="map-attribution" role="status">
+            Loading road geometry…
+        </p>
+    </div>
+
+    <div class="card">
+        <h2>Purok Distribution Status</h2>
+
+        <div id="purokStatusList" class="purok-status-grid" aria-live="polite"></div>
+    </div>
+
+</section>
     <!-- INVENTORY -->
     <section id="view-inventory" class="view">
       <div class="toolbar">
@@ -530,6 +610,21 @@
           Date distributed
           <input type="date" id="disDate" required>
         </label>
+        <label>
+          Barangay Lemon purok / area (optional)
+          <select id="disArea">
+            <option value="">Not tagged to Barangay Lemon</option>
+            <option value="Purok 1">Purok 1</option>
+            <option value="Purok 2">Purok 2</option>
+            <option value="Lemon Proper">Lemon Proper</option>
+            <option value="Lemon Brgy. Site Subdivision">Lemon Brgy. Site Subdivision</option>
+            <option value="Upper Lemon">Upper Lemon</option>
+            <option value="Lower Lemon">Lower Lemon</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="row">
         <label>
           Location / evacuation center
           <input type="text" id="disLoc" list="locList" placeholder="e.g. Brgy. Hall Evac Center" required>
